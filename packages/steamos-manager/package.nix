@@ -12,7 +12,7 @@
 {
   lib,
   rustPlatform,
-  fetchzip,
+  fetchFromGitLab,
   pkg-config,
   glib,
   gsettings-desktop-schemas,
@@ -26,8 +26,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
   pname = "steamos-manager";
   version = "26.4.1";
 
-  src = fetchzip {
-    url = "https://gitlab.steamos.cloud/holo/steamos-manager/-/archive/v${finalAttrs.version}/steamos-manager-v${finalAttrs.version}.tar.gz";
+  # The web archive route (/-/archive/) answers 403; the API one does not.
+  src = fetchFromGitLab {
+    domain = "gitlab.steamos.cloud";
+    owner = "holo";
+    repo = "steamos-manager";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-NVbYXZOd7+cUf0wDqptoHUBzHN/ukctcltir2axvAJo=";
   };
 
