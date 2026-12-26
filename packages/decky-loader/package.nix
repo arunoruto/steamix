@@ -90,6 +90,7 @@ python3.pkgs.buildPythonPackage (finalAttrs: {
   # Upstream pins these to the versions SteamOS ships.
   pythonRelaxDeps = [
     "aiohttp-cors"
+    "multidict"
     "packaging"
     "watchdog"
   ];
