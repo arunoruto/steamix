@@ -1,0 +1,11 @@
+{{- define "main" -}}
+{{ partial "sidebar.html" (dict "context" .) }}
+<main id="content" class="sx-home sx-missing">
+  <h1>There is no page here</h1>
+  <p class="sx-lead">
+    It may have moved. Search with the box above, start from the
+    <a href="{{ (site.GetPage "/docs").RelPermalink }}">documentation</a>, or go
+    <a href="{{ site.Home.RelPermalink }}">home</a>.
+  </p>
+</main>
+{{- end -}}

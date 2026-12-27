@@ -1,0 +1,24 @@
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151d" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="{{ "fonts/atkinson.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("{{ "fonts/atkinson.woff2" | relURL }}") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("{{ "fonts/atkinson-italic.woff2" | relURL }}") format("woff2");
+    font-weight: 200 800;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("{{ "fonts/jetbrains-mono.woff2" | relURL }}") format("woff2");
+    font-weight: 100 800;
+    font-display: swap;
+  }
+</style>

@@ -1,0 +1,14 @@
+{{- /*
+  Hextra's heading, minus the first-level one: the pages in docs/ start with
+  their title for GitHub's sake, and the page layout already shows it. (A page
+  without a title in hugo.toml keeps its own.)
+*/ -}}
+{{- if or (gt .Level 1) (not .Page.Title) -}}
+<h{{ .Level }} data-hextra-search-id="{{ .Anchor | safeURL }}">
+  {{- .Text -}}
+  {{- if gt .Level 1 -}}
+    <span class="hx:absolute hx:-mt-20" id="{{ .Anchor | safeURL }}"></span>
+    <a href="#{{ .Anchor | safeURL }}" class="subheading-anchor" aria-label="Link to this section"></a>
+  {{- end -}}
+</h{{ .Level }}>
+{{- end -}}

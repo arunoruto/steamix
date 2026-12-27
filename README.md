@@ -22,13 +22,13 @@
   </p>
 
   <p>
-    <a href="https://arunoruto.github.io/steamix/"><strong>Explore the docs »</strong></a>
+    <a href="https://arunoruto.github.io/steamix/docs/"><strong>Explore the docs »</strong></a>
     <br><br>
-    <a href="https://arunoruto.github.io/steamix/how-it-works.html">How it works</a>
+    <a href="https://arunoruto.github.io/steamix/docs/how-it-works/">How it works</a>
     ·
-    <a href="https://arunoruto.github.io/steamix/options.html">Options</a>
+    <a href="https://arunoruto.github.io/steamix/docs/options/">Options</a>
     ·
-    <a href="https://arunoruto.github.io/steamix/roadmap.html">Roadmap</a>
+    <a href="https://arunoruto.github.io/steamix/docs/roadmap/">Roadmap</a>
     ·
     <a href="https://github.com/arunoruto/steamix/issues">Report a bug</a>
   </p>
@@ -216,9 +216,9 @@ steamix.gamescope.args = [ "--prefer-vk-device" "1002:7590" ];
 ```
 
 HDR, VRR and the performance overlay need no configuration. For everything
-else, see the [options tour](https://arunoruto.github.io/steamix/options.html),
-the generated [option reference](https://arunoruto.github.io/steamix/reference/options.html),
-and [hardware setup & tuning](https://arunoruto.github.io/steamix/hardware-and-tuning.html).
+else, see the [options tour](https://arunoruto.github.io/steamix/docs/options/),
+the generated [option reference](https://arunoruto.github.io/steamix/docs/reference/options/),
+and [hardware setup & tuning](https://arunoruto.github.io/steamix/docs/hardware-and-tuning/).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -241,7 +241,7 @@ and [hardware setup & tuning](https://arunoruto.github.io/steamix/hardware-and-t
 - [ ] A settings GUI for people who would rather not edit Nix
 - [ ] ARM devices
 
-The [full roadmap](https://arunoruto.github.io/steamix/roadmap.html)
+The [full roadmap](https://arunoruto.github.io/steamix/docs/roadmap/)
 explains each item and the order they come in.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -262,16 +262,22 @@ newest version.
 The VM tests are `greetd`, `sddm`, `steamos-manager`, `decky-loader`, `updater` and
 `library`; `options` checks simple options by evaluation alone and
 `decky-lsfg-vk` drives a plugin's backend directly; the
-[testing guide](https://arunoruto.github.io/steamix/testing.html) covers what
+[testing guide](https://arunoruto.github.io/steamix/docs/testing/) covers what
 each checks, how to run them against the NixOS release, and how to poke at a
 test machine interactively. Format with `nix fmt`.
+
+To preview the website with live reload, run `nix run .#docs.serve` in a
+checkout. A new page in `docs/` shows up by itself; its title, place in the
+sidebar and description go in `website/hugo.toml`. `nix build .#docs` also
+checks every internal link.
 
 | Path | What |
 |------|------|
 | `modules/nixos/` | The NixOS module, exported as `nixosModules.default` |
 | `packages/` | SteamOS Manager, Decky Loader and the `deckyPlugins` scope, exported as `overlays.default` |
 | `tests/` | NixOS VM tests, exported as `checks.x86_64-linux.*` |
-| `docs/` | The documentation site, built as `packages.*.docs` and published to GitHub Pages |
+| `docs/` | The documentation, readable here and on the website |
+| `website/` | The website around it: Hugo with the Hextra theme, built as `packages.*.docs` and published to GitHub Pages |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -298,6 +304,7 @@ Simon Frankau and Tim Cuthbertson, licensed
   Gaming Mode on ARM
 - [nixos-facter](https://github.com/nix-community/nixos-facter) and
   [nixos-hardware](https://github.com/NixOS/nixos-hardware)
+- [Hextra](https://github.com/imfing/hextra), the website's theme
 - [Best-README-Template](https://github.com/othneildrew/Best-README-Template),
   for this README's shape
 

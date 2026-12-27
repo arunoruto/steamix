@@ -1,0 +1,6 @@
+{{- $path := printf "licenses/%s.txt" (.Get 0) -}}
+{{- with resources.Get $path -}}
+  <pre class="sx-license" tabindex="0">{{ .Content }}</pre>
+{{- else -}}
+  {{- errorf "%s: no licence text at assets/%s" .Page.File.Path $path -}}
+{{- end -}}

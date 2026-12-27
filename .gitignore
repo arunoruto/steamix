@@ -2,11 +2,9 @@
 result
 result-*
 
-# Generated from the module by packages/docs-reference.nix; the docs
-# package puts it in place when building the site.
-docs/reference/
-
-# mdBook's default output when previewing with `mdbook serve`
-book/
+# What Hugo leaves behind when run in website/
+website/public/
+website/resources/
+website/.hugo_build.lock
 
 .direnv/

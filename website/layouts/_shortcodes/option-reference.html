@@ -1,0 +1,70 @@
+{{- /*
+  The option reference, as Markdown, from data/options.json (nixpkgs' option
+  documentation JSON, see packages/docs-reference.nix). Called with the
+  Markdown notation, so the options end up in the table of contents and in the
+  search index like any other heading.
+*/ -}}
+{{- $options := hugo.Data.options -}}
+{{- $groups := dict -}}
+{{- range $name, $_ := $options -}}
+  {{- $group := index (split $name ".") 1 -}}
+  {{- $groups = merge $groups (dict $group (append $name (index $groups $group | default slice))) -}}
+{{- end -}}
+{{- /* A group of one is not worth a heading of its own. */ -}}
+{{- $general := slice -}}
+{{- $sections := slice -}}
+{{- range $group, $names := $groups -}}
+  {{- if eq (len $names) 1 -}}
+    {{- $general = $general | append $names -}}
+  {{- else -}}
+    {{- $sections = $sections | append (dict "title" (printf "steamix.%s" $group) "names" $names) -}}
+  {{- end -}}
+{{- end -}}
+{{- $sections = slice (dict "title" "General" "names" $general) | append $sections -}}
+
+{{- range $section := $sections }}
+
+## {{ $section.title }}
+{{ range $name := $section.names }}
+{{- $option := index $options $name }}
+{{- /* {option}`steamix.x` is NixOS' markup for a reference to an option. */ -}}
+{{- $description := $option.description -}}
+{{- range findRESubmatch "\\{option\\}`([^`]+)`" $description -}}
+  {{- $target := index . 1 -}}
+  {{- $code := printf "`%s`" $target -}}
+  {{- if isset $options $target -}}
+    {{- $code = printf "[%s](#%s)" $code (anchorize $target) -}}
+  {{- end -}}
+  {{- $description = replace $description (index . 0) $code -}}
+{{- end }}
+
+### {{ replace $name "<" "\\<" | safeHTML }} {#{{ anchorize $name }}}
+
+{{ $description | safeHTML }}
+
+<dl class="sx-option">
+<div><dt>Type</dt><dd>{{ $option.type | htmlEscape }}{{ if $option.readOnly }}, read-only{{ end }}</dd></div>
+{{- $blocks := slice }}
+{{- range $key, $label := dict "default" "Default" "example" "Example" }}
+{{- with index $option $key }}
+{{- $text := strings.TrimSpace .text }}
+{{- if in $text "\n" }}
+{{- $blocks = $blocks | append (dict "label" $label "text" $text) }}
+{{- else }}
+<div><dt>{{ $label }}</dt><dd><code>{{ $text | htmlEscape }}</code></dd></div>
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range $option.declarations }}
+<div><dt>Declared in</dt><dd><a href="{{ .url }}">{{ .name }}</a></dd></div>
+{{- end }}
+</dl>
+{{ range $blocks }}
+<p class="sx-option-block">{{ .label }}</p>
+
+```nix
+{{ .text | safeHTML }}
+```
+{{ end }}
+{{- end }}
+{{- end }}

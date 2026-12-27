@@ -1,0 +1,19 @@
+{{- /*
+  The pages in docs/ link to each other as files ("./options.md#core"), which
+  is what GitHub understands. Point those at the page made from the file, and
+  fail the build when there is none.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $url := urls.Parse $dest -}}
+{{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
+  {{- $path := path.Join "/" (path.Dir .PageInner.File.Path) $url.Path -}}
+  {{- $path = strings.TrimSuffix ".md" $path | strings.TrimSuffix "/README" -}}
+  {{- with site.GetPage $path -}}
+    {{- $dest = .RelPermalink -}}
+    {{- with $url.Fragment }}{{ $dest = printf "%s#%s" $dest . }}{{ end -}}
+  {{- else -}}
+    {{- errorf "%s: the link to %q leads to no page" .PageInner.File.Path .Destination -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}

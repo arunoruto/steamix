@@ -1,0 +1,36 @@
+{{- /* How a Steamix machine moves between its two sessions. */ -}}
+<svg class="sx-loop" viewBox="0 0 480 400" role="img" aria-labelledby="loop-title loop-desc">
+  <title id="loop-title">The two sessions of a Steamix machine</title>
+  <desc id="loop-desc">
+    Powering on leads to Gaming Mode. Switch to Desktop leads from there to
+    your desktop. Return to Gaming Mode, logging out, rebooting or a crash
+    lead back to Gaming Mode.
+  </desc>
+  <defs>
+    <linearGradient id="loop-out" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ebae4"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-width="14" stroke-linecap="round">
+    <path class="sx-loop-out" d="M112 156 A132 132 0 0 1 356 138" stroke="url(#loop-out)"/>
+    <path class="sx-loop-back" d="M368 244 A132 132 0 0 1 124 262"/>
+  </g>
+  <path d="M341 140 L371 132 L366 163 Z" fill="#7c5cff" stroke="#7c5cff" stroke-width="6" stroke-linejoin="round"/>
+  <path class="sx-loop-back-head" d="M139 260 L109 268 L114 237 Z" stroke-width="6" stroke-linejoin="round"/>
+  <g class="sx-loop-node">
+    <rect x="10" y="172" width="190" height="56" rx="12"/>
+    <rect x="280" y="172" width="190" height="56" rx="12"/>
+  </g>
+  <g class="sx-loop-name" text-anchor="middle">
+    <text x="105" y="207">Gaming Mode</text>
+    <text x="375" y="207">Your desktop</text>
+  </g>
+  <g class="sx-loop-label" text-anchor="middle">
+    <text x="240" y="40">Switch to Desktop</text>
+    <text x="240" y="366">Return to Gaming Mode,</text>
+    <text x="240" y="390">log out, reboot, crash</text>
+    <text x="50" y="102">Power on</text>
+  </g>
+  <path class="sx-loop-power" d="M50 114 V158 M42 150 L50 160 L58 150"/>
+</svg>

@@ -1,0 +1,17 @@
+{{- /* Relative to the host, so the redirects work in a local preview too. */ -}}
+{{- $path := (urls.Parse .Permalink).Path -}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ site.Title }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    <meta name="robots" content="noindex">
+    {{- /* A meta refresh drops the #section, so the script goes first. */}}
+    <script>location.replace({{ $path }} + location.hash)</script>
+    <meta http-equiv="refresh" content="0; url={{ $path }}">
+  </head>
+  <body>
+    <p>This page moved to <a href="{{ $path }}">{{ .Permalink }}</a>.</p>
+  </body>
+</html>

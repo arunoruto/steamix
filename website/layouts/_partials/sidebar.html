@@ -1,0 +1,42 @@
+{{- /*
+  The documentation's navigation. Hextra's own sidebar draws the page tree,
+  and docs/ is flat: this one groups its pages under headings by the `group`
+  each has in hugo.toml. It keeps Hextra's class names, which its styles and
+  scripts (the phone menu among them) hang on to.
+*/ -}}
+{{- $page := .context -}}
+{{- $onDocs := eq $page.Section "docs" -}}
+<aside class="hextra-sidebar-container sx-sidebar hx:flex hx:flex-col hx:print:hidden hx:md:top-[var(--hextra-navbar-height)] hx:md:shrink-0 hx:md:w-64 hx:md:self-start hx:max-md:[transform:translate3d(0,-100%,0)] {{ if $onDocs }}hx:md:sticky{{ else }}hx:md:hidden{{ end }}">
+  <nav class="hextra-scrollbar hx:overflow-y-auto hx:overflow-x-hidden hx:p-4 hx:grow hx:md:h-[calc(100vh-var(--hextra-navbar-height))]" aria-label="Documentation">
+    {{- with site.GetPage "/docs" -}}
+      <ul>
+        {{- template "sidebar-page" (dict "page" . "current" $page) -}}
+        {{- $group := "" -}}
+        {{- range .RegularPages.ByWeight -}}
+          {{- if ne (.Params.group | default "") $group -}}
+            {{- $group = .Params.group | default "" -}}
+            <li class="sx-sidebar-group">{{ $group }}</li>
+          {{- end -}}
+          {{- template "sidebar-page" (dict "page" . "current" $page) -}}
+        {{- end -}}
+      </ul>
+    {{- end -}}
+  </nav>
+</aside>
+
+{{- define "sidebar-page" -}}
+  {{- $active := eq .page .current -}}
+  <li class="hextra-sidebar-item">
+    <a href="{{ .page.RelPermalink }}"{{ if $active }} class="hextra-sidebar-active-item" aria-current="page"{{ end }}>{{ .page.Title | default (partial "utils/title" .page) }}</a>
+    {{- /* Phones have no table of contents beside the page. */ -}}
+    {{- if $active -}}
+      <ul>
+        {{- range .page.Fragments.Headings -}}
+          {{- range .Headings -}}
+            <li><a href="#{{ .ID }}">{{ .Title | safeHTML | plainify | htmlUnescape }}</a></li>
+          {{- end -}}
+        {{- end -}}
+      </ul>
+    {{- end -}}
+  </li>
+{{- end -}}

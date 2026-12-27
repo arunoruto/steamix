@@ -1,0 +1,19 @@
+<section class="sx-section sx-quickstart" aria-labelledby="usage">
+  <div>
+    <h2 id="usage">Start from this flake</h2>
+    <ol>
+      <li>Save it as <code>flake.nix</code> next to the <code>configuration.nix</code> NixOS generated for the machine.</li>
+      <li>Put in your user name, and the desktop you want to switch to.</li>
+      <li>Steamix logs in by itself, so turn off the login screen <code>configuration.nix</code> may enable, such as GDM or SDDM.</li>
+      <li>Build it, and reboot into Gaming Mode:
+        <pre tabindex="0"><code>sudo nixos-rebuild boot --flake .#console
+reboot</code></pre>
+      </li>
+    </ol>
+    <p>Already have a flake? The input, the module, the overlay and the <code>steamix</code> block are all there is to add.</p>
+  </div>
+  <div class="hextra-code-block hx:relative hx:group/code">
+    {{ partial "components/codeblock" (dict "filename" "flake.nix" "lang" "nix" "content" (resources.Get "example/flake.nix").Content) }}
+    {{ partial "components/codeblock-copy-button" (dict "filename" "flake.nix") }}
+  </div>
+</section>
