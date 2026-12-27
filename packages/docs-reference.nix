@@ -1,6 +1,7 @@
-# Generated Steamix documentation: the option reference, built from the
-# option descriptions in modules/nixos, so it cannot drift from the module
-# the way a hand-written page does.
+# The data behind the option reference: nixpkgs' option documentation JSON for
+# `steamix.*`, taken from the declarations in modules/nixos, so the reference
+# cannot drift from the module the way a hand-written page does. The website
+# renders it (website/layouts/_shortcodes/option-reference.html).
 #
 # Steamix writes to far too much of NixOS (display managers, PAM, polkit,
 # systemd, sysctl, ...) to evaluate against a shim declaring just those
@@ -49,26 +50,14 @@ let
       ) option.declarations;
     };
 
-  body =
+  inherit
     (nixosOptionsDoc {
       options.steamix = evaluated.options.steamix;
       inherit transformOptions;
-    }).optionsCommonMark;
-
-  page = runCommand "steamix-options.md" { } ''
-    {
-      printf '%s\n\n' '# Option reference'
-      printf '%s\n\n' ${lib.escapeShellArg ''
-        Every `steamix.*` option, generated from the declarations in
-        `steamix/modules/nixos`. The [Options](../options.md) page is the curated
-        tour — what to reach for and why; this page is the complete,
-        cannot-drift listing.
-      ''}
-      cat ${body}
-    } > $out
-  '';
+    })
+    optionsJSON
+    ;
 in
 runCommand "steamix-reference" { } ''
-  mkdir -p $out
-  cp ${page} $out/options.md
+  install -Dm644 ${optionsJSON}/share/doc/nixos/options.json $out/options.json
 ''

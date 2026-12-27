@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "book.toml"
+      - "website/**"
       # The option reference is generated from the module.
       - "modules/**"
       - "packages/docs.nix"

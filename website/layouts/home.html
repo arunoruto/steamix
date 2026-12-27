@@ -1,0 +1,87 @@
+{{- /*
+  The landing page. Its text is in content/_index.md; the defaults it shows
+  come from the module, through the same data as the option reference.
+*/ -}}
+{{- define "main" -}}
+{{- $options := hugo.Data.options -}}
+{{- $reference := site.GetPage "/docs/reference/options" -}}
+{{ partial "sidebar.html" (dict "context" .) }}
+<main id="content" class="sx-home">
+  <section class="sx-hero">
+    <div>
+      <h1>{{ .Params.headline }}</h1>
+      <p class="sx-lead">{{ .Params.lead | markdownify }}</p>
+      <p class="sx-actions">
+        <a class="sx-button" href="#usage">Add it to your flake</a>
+        <a class="sx-button sx-button-quiet" href="{{ (site.GetPage "/docs").RelPermalink }}">Read the docs</a>
+      </p>
+    </div>
+    {{ partial "loop.html" . }}
+  </section>
+
+  {{ .Content }}
+
+  <section class="sx-section" aria-labelledby="features">
+    <h2 id="features">{{ .Params.features.title }}</h2>
+    <p class="sx-intro">{{ .Params.features.intro | markdownify }}</p>
+    {{- range .Params.features.groups }}
+    <h3>{{ .title }}</h3>
+    <ul class="sx-settings">
+      {{- range .items }}
+      {{- $option := index $options .option -}}
+      {{- if not $option }}{{ errorf "content/_index.md: there is no option %s" .option }}{{ end -}}
+      {{- $default := $option.default.text }}
+      <li>
+        <div class="sx-setting-text">
+          <h4>{{ .title | markdownify }}</h4>
+          <p>{{ .text | markdownify }}</p>
+        </div>
+        <a class="sx-setting-option" href="{{ $reference.RelPermalink }}#{{ anchorize .option }}"><code>{{ replace .option "." ".<wbr>" | safeHTML }}</code></a>
+        {{- if in (slice "true" "false") $default }}
+        <span class="sx-switch{{ if eq $default "true" }} sx-switch-on{{ end }}">{{ cond (eq $default "true") "On" "Off" }}</span>
+        {{- else }}
+        <span class="sx-value"><code>{{ $default }}</code></span>
+        {{- end }}
+      </li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </section>
+
+  <section class="sx-section" aria-labelledby="design">
+    <h2 id="design">{{ .Params.compare.title }}</h2>
+    <dl class="sx-compare">
+      {{- range .Params.compare.items }}
+      <div{{ if .self }} class="sx-compare-self"{{ end }}>
+        <dt>{{ .name | markdownify }}</dt>
+        <dd>
+          <p class="sx-compare-when">{{ .when | markdownify }}</p>
+          <p>{{ .text | markdownify }}</p>
+        </dd>
+      </div>
+      {{- end }}
+    </dl>
+  </section>
+
+  <section class="sx-section" aria-labelledby="limits">
+    <h2 id="limits">{{ .Params.limits.title }}</h2>
+    <ul class="sx-limits">
+      {{- range .Params.limits.items }}
+      <li>{{ . | markdownify }}</li>
+      {{- end }}
+    </ul>
+  </section>
+
+  <section class="sx-section" aria-labelledby="read-on">
+    <h2 id="read-on">Documentation</h2>
+    <ul class="sx-pages">
+      {{- range (site.GetPage "/docs").RegularPages.ByWeight }}
+      <li>
+        <a href="{{ .RelPermalink }}">{{ partial "utils/title" . }}</a>
+        <p>{{ .Description }}</p>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+</main>
+{{- end -}}

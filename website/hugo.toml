@@ -1,0 +1,181 @@
+# The Steamix website: Hugo with the Hextra theme. Built by packages/docs.nix,
+# which supplies the themes (Hextra and a generated component with the option
+# data, fonts and licences). Preview with `nix run .#docs.serve`.
+baseURL = "https://arunoruto.github.io/steamix/"
+title = "Steamix"
+disableKinds = ["taxonomy", "term", "rss"]
+enableRobotsTXT = true
+
+[[module.imports]]
+path = "generated"
+[[module.imports]]
+path = "hextra"
+# Everything but static/, which is only Hextra's own icons.
+mounts = [
+  { source = "assets", target = "assets" },
+  { source = "data", target = "data" },
+  { source = "i18n", target = "i18n" },
+  { source = "layouts", target = "layouts" },
+]
+
+# The documentation is written in ../docs, where GitHub shows it too, and
+# mounted here as the site's /docs/ section. A new page there shows up in the
+# sidebar by itself; give it a title and a place below.
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "../docs"
+target = "content/docs"
+# The option reference is generated: docs/reference/ only holds a pointer to
+# it for readers on GitHub.
+files = ["! README.md", "! reference/**", "! assets/**"]
+[[module.mounts]]
+source = "../docs/README.md"
+target = "content/docs/_index.md"
+[[module.mounts]]
+source = "../docs/assets"
+target = "static/assets"
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "assets"
+target = "assets"
+
+# Titles, order and groups for the sidebar, kept out of the pages so they read
+# well on GitHub. The aliases are the site's old mdBook addresses.
+[[cascade]]
+params = { breadcrumbs = false } # the section is flat
+target = { path = "/docs/**" }
+
+[[cascade]]
+title = "Introduction"
+linkTitle = "Docs"
+description = "What Steamix is, how to add it to a NixOS configuration, and what it needs."
+aliases = ["/print.html", "/toc.html"]
+params = { editURL = "https://github.com/arunoruto/steamix/edit/main/docs/README.md" }
+target = { path = "/docs" }
+
+[[cascade]]
+title = "How it works"
+description = "The Gaming Mode session, the login loop and session switching, and their limits."
+weight = 10
+aliases = ["/how-it-works.html"]
+target = { path = "/docs/how-it-works" }
+
+[[cascade]]
+title = "Options"
+description = "A guided tour of the module's options: what to reach for, and why."
+weight = 20
+aliases = ["/options.html"]
+params = { group = "Configure" }
+target = { path = "/docs/options" }
+
+[[cascade]]
+title = "Option reference"
+description = "Every steamix option with its type and default, generated from the module."
+weight = 21
+aliases = ["/reference/options.html"]
+params = { group = "Configure", editURL = "https://github.com/arunoruto/steamix/tree/main/modules/nixos" }
+target = { path = "/docs/reference/options" }
+
+[[cascade]]
+title = "Hardware setup & tuning"
+description = "Hardware detection, display settings, kernels, controllers and machines with two GPUs."
+weight = 22
+aliases = ["/hardware-and-tuning.html"]
+params = { group = "Configure" }
+target = { path = "/docs/hardware-and-tuning" }
+
+[[cascade]]
+title = "Binary cache"
+description = "What the Steamix cache holds, when it helps, and how it is filled."
+weight = 23
+aliases = ["/binary-cache.html"]
+params = { group = "Configure" }
+target = { path = "/docs/binary-cache" }
+
+[[cascade]]
+title = "Handhelds"
+description = "NixOS on Snapdragon handhelds: devices, kernel, bring-up image and bootloader."
+weight = 30
+aliases = ["/handhelds.html"]
+params = { group = "Devices" }
+target = { path = "/docs/handhelds" }
+
+[[cascade]]
+title = "ARM port: Retroid Pocket 6"
+description = "The plan for a Steam machine on a Snapdragon handheld, phase by phase."
+weight = 31
+aliases = ["/arm-port.html"]
+params = { group = "Devices" }
+target = { path = "/docs/arm-port" }
+
+[[cascade]]
+title = "Testing"
+description = "The VM tests: what each covers, how to run them, and what they have caught."
+weight = 40
+aliases = ["/testing.html"]
+params = { group = "Project" }
+target = { path = "/docs/testing" }
+
+[[cascade]]
+title = "Roadmap"
+description = "Where the project is going, in which order, and why."
+weight = 41
+aliases = ["/roadmap.html"]
+params = { group = "Project" }
+target = { path = "/docs/roadmap" }
+
+[[menus.main]]
+name = "Docs"
+pageRef = "/docs"
+weight = 1
+[[menus.main]]
+name = "Option reference"
+pageRef = "/docs/reference/options"
+weight = 2
+[[menus.main]]
+name = "Roadmap"
+pageRef = "/docs/roadmap"
+weight = 3
+[[menus.main]]
+name = "Search"
+weight = 4
+params = { type = "search" }
+[[menus.main]]
+name = "Change theme"
+weight = 5
+params = { type = "theme-toggle" }
+[[menus.main]]
+name = "GitHub"
+url = "https://github.com/arunoruto/steamix"
+weight = 6
+params = { icon = "github" }
+
+[markup.goldmark.renderer]
+# The option reference's shortcode emits HTML. All content is ours.
+unsafe = true
+[markup.highlight]
+noClasses = false
+
+[params]
+description = "Steamix is a NixOS module that boots a PC straight into Steam's Gaming Mode, with a desktop one menu entry away."
+
+[params.navbar]
+logo = { path = "assets/logo.svg", dark = "assets/logo-dark.svg", width = 28, height = 28 }
+
+[params.theme]
+default = "system"
+
+[params.footer]
+displayCopyright = false
+
+[params.editURL]
+enable = true
+base = "https://github.com/arunoruto/steamix/edit/main"
+
+[params.search.flexsearch]
+# Pinned by packages/docs.nix instead of fetched from a CDN.
+js = "js/vendor/flexsearch.bundle.min.js"
