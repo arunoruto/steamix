@@ -13,43 +13,22 @@
 
 python3.pkgs.buildPythonPackage (finalAttrs: {
   pname = "decky-loader";
-  version = "3.2.6";
+  version = "4.0.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "SteamDeckHomebrew";
     repo = "decky-loader";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-p1bkLsZedTZ29POqdaXvVpPXzg9kBTKgUxkkEAyAkT0=";
+    hash = "sha256-zsEwAj44ZZSJRuge2xCBYXE5By24YdNJBl2KBSU4UTA=";
   };
-
-  # The workspace file makes pnpm treat frontend/ as a monorepo root, which
-  # the nixpkgs pnpm hooks do not expect. Dropped in both the source tree and
-  # the dependency fetch so the two agree on the lockfile.
-  postPatch = ''
-    rm frontend/pnpm-workspace.yaml
-
-    # Every helper the loader shells out to — killall, systemctl, lsof — is
-    # spawned with the environment replaced by a single variable, so the child
-    # gets no PATH and Python falls back to searching /bin:/usr/bin. On an FHS
-    # distribution that finds them; here it finds nothing, and the failure is
-    # not cosmetic: without killall the loader cannot inject its frontend into
-    # Steam at all, so plugins load and then never appear. Pass PATH through.
-    substituteInPlace backend/decky_loader/localplatform/localplatformlinux.py \
-      --replace-fail \
-        'env: ENV | None = {"LD_LIBRARY_PATH": ""}' \
-        'env: ENV | None = {"LD_LIBRARY_PATH": "", "PATH": os.environ.get("PATH", "")}'
-  '';
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     fetcherVersion = 4;
     pnpm = pnpm_11;
     sourceRoot = "${finalAttrs.src.name}/frontend";
-    postPatch = ''
-      rm pnpm-workspace.yaml
-    '';
-    hash = "sha256-OHimg85kcjk+Tq1Yv8TA9CfPDVzxdgPpzTi2mxyPs4s=";
+    hash = "sha256-MhO7iyLW//51vaGjMIJdqWJRn8FRp3g8ofFQYAsradk=";
   };
 
   pnpmRoot = "frontend";

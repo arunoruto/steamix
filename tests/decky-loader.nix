@@ -42,6 +42,8 @@
       plugins = "${nodes.machine.steamix.decky-loader.stateDir}/plugins";
     in
     ''
+      import re
+
       def decky_log():
           return machine.succeed("journalctl -b -u decky-loader.service --no-pager -o cat")
 
@@ -66,8 +68,8 @@
           wait_for_log("Loaded HLTB for Deck")
           wait_for_log("Loaded ProtonDB Badges")
           log = decky_log()
-          assert "Plugin HLTB for Deck is passive" in log, "frontend-only plugin not passive"
-          assert "Plugin ProtonDB Badges is passive" not in log, "backend plugin taken as passive"
+          passive = re.findall(r"Plugin (.+) \(v[^)]*\) is passive", log)
+          assert passive == ["HLTB for Deck"], f"plugins taken as frontend-only: {passive}"
           assert "Could not load" not in log, log
 
       with subtest("plugin backends drop to the unprivileged user"):
