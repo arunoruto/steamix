@@ -72,9 +72,10 @@ features:
           option: steamix.emulation.enable
         - title: SteamOS' login path
           text: >-
-            Set it to `"sddm"` and Steam switches sessions through SteamOS
-            Manager, the way it does on SteamOS.
+            SDDM starts Gaming Mode and Steam switches sessions through SteamOS
+            Manager, as on SteamOS. `"greetd"` does it without either.
           option: steamix.loginManager
+          value: '"sddm"'
 
 compare:
   title: Which one to use
@@ -102,7 +103,7 @@ compare:
       text: >-
         Upstream gamescope and Steam from nixpkgs, with the parts a PC needs
         around them: the full session, a session switcher, and a login loop on
-        greetd or SDDM.
+        SDDM or greetd.
 
 limits:
   title: Know before you install

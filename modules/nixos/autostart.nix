@@ -1,6 +1,6 @@
 # Boot into Gaming Mode the self-contained way: a greetd session loop instead
-# of a display manager. Selected by steamix.loginManager = "greetd", the
-# default; see ./sddm.nix for the SteamOS-shaped alternative.
+# of a display manager. Selected by steamix.loginManager = "greetd", and the
+# fallback without a SteamOS Manager package; see ./sddm.nix for the default.
 #
 # greetd's `default_session` is (ab)used kiosk-style: it runs the launcher
 # below as the configured user, and respawns it whenever the session ends.

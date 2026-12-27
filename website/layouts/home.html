@@ -30,7 +30,8 @@
       {{- range .items }}
       {{- $option := index $options .option -}}
       {{- if not $option }}{{ errorf "content/_index.md: there is no option %s" .option }}{{ end -}}
-      {{- $default := $option.default.text }}
+      {{- /* `value` stands in for a default that is an expression. */ -}}
+      {{- $default := .value | default $option.default.text }}
       <li>
         <div class="sx-setting-text">
           <h4>{{ .title | markdownify }}</h4>

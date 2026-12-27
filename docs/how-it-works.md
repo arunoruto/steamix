@@ -6,8 +6,8 @@ The main pieces:
 |------|-------|
 | `gaming-mode.nix` | The Gaming Mode session: the gamescope session script, and the system-level bits it depends on. |
 | `session-select.nix` | The `steamos-session-select` switcher Steam calls, plus the "Return to Gaming Mode" desktop entry. |
-| `autostart.nix` | The default login path: a greetd session loop running the `steamix-session` launcher. |
-| `sddm.nix` | The SteamOS-shaped login path: SDDM autologin plus SteamOS Manager, behind `steamix.loginManager = "sddm"`. |
+| `autostart.nix` | The self-contained login path, behind `steamix.loginManager = "greetd"`: a greetd session loop running the `steamix-session` launcher. |
+| `sddm.nix` | The default login path, SteamOS' own: SDDM autologin plus SteamOS Manager. |
 | `tweaks.nix` | SteamOS' system tuning — zram, earlyoom, a couple of network sysctls — behind `steamix.tweaks.enable`. |
 | `decky-loader.nix` | The Decky plugin loader service, behind `steamix.decky-loader.enable`. |
 | `manager.nix` | The SteamOS Manager daemon, behind `steamix.manager.enable`. |
@@ -83,9 +83,12 @@ table row still fits the display.
 
 ## The login loop
 
-With `steamix.autoStart` on the default greetd path, there is no display
-manager and no greeter (`loginManager = "sddm"` swaps this whole section for
-SDDM autologin — see `sddm.nix` and the switching notes below). greetd's
+On the default SDDM path the loop is SDDM's own: it logs `steamix.user` in, and
+`Relogin` does so again whenever the session ends — see `sddm.nix` and the
+switching notes below.
+
+The rest of this section is the greetd path (`steamix.loginManager =
+"greetd"`), where there is no display manager and no greeter. greetd's
 `default_session` is used kiosk-style: it runs the `steamix-session` launcher
 directly as `steamix.user`, and whenever the session ends — Steam shut down,
 desktop logged out, compositor crashed — greetd simply runs it again.
@@ -152,23 +155,22 @@ session all land back in Steam. This mirrors SteamOS.
 
 ## Session switching
 
-The mechanism depends on `steamix.loginManager`. What follows describes the
-default greetd path; on the SDDM path the work is SteamOS Manager's — Steam
-calls its `SessionManagement1` D-Bus interface, the manager writes an SDDM
-autologin drop-in naming the target session and stops
-`graphical-session.target`, and SDDM's `Relogin` starts whatever the drop-in
-named. Since gamescope is a plain child of `sddm-helper` rather than a session
-unit, the Gaming Mode script parks a stand-in `gamescope-session.service` in
-that target whose stop shuts Steam down cleanly — without it, stopping the
-target would do nothing and "Switch to Desktop" hung forever. The
-`steamos-session-select` script still exists on that path, delegating to
-`steamosctl`, so the desktop's "Return to Gaming Mode" entry works the same
-either way.
+The mechanism depends on `steamix.loginManager`. On the default SDDM path the
+work is SteamOS Manager's — Steam calls its `SessionManagement1` D-Bus
+interface, the manager writes an SDDM autologin drop-in naming the target
+session and stops `graphical-session.target`, and SDDM's `Relogin` starts
+whatever the drop-in named. Since gamescope is a plain child of `sddm-helper`
+rather than a session unit, the Gaming Mode script parks a stand-in
+`gamescope-session.service` in that target whose stop shuts Steam down cleanly
+— without it, stopping the target would do nothing and "Switch to Desktop" hung
+forever. The `steamos-session-select` script still exists on that path,
+delegating to `steamosctl`, so the desktop's "Return to Gaming Mode" entry
+works the same either way.
 
 SteamOS exposes switching through a `steamos-session-select` executable, and
 the Steam client hardcodes calls to it (historically with Valve's KDE session
-names, e.g. `steamos-session-select plasma`). The module ships a script with
-that name and contract:
+names, e.g. `steamos-session-select plasma`). On the greetd path the module
+ships a script with that name and contract:
 
 - `gamescope` / `steam` → clear the selection (next login: Gaming Mode);
 - `desktop` / `plasma*` → write `steamix.desktopSession` into the selection

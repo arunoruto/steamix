@@ -24,7 +24,7 @@
         enable = true;
         user = "alice";
         desktopSession = "fake-desktop";
-        loginManager = "sddm";
+        # No loginManager: having the package is what makes SDDM the default.
         manager.package = testLib.steamixPackages.steamos-manager;
       };
     };

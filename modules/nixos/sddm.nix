@@ -1,6 +1,6 @@
 # Boot into Gaming Mode the way SteamOS does: SDDM autologin, with session
-# switching handled by SteamOS Manager. Selected by
-# steamix.loginManager = "sddm"; see ./autostart.nix for the greetd default.
+# switching handled by SteamOS Manager. The default wherever there is a SteamOS
+# Manager package; see ./autostart.nix for the self-contained alternative.
 #
 # The appeal over greetd is that nothing has to be corrected afterwards. SDDM
 # registers a logind session of class `user` and type `wayland` on its own, so

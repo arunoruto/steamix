@@ -40,10 +40,9 @@ prompt.
 ### `steamix.autoStart`
 
 Type `bool`, default `true`. Boot straight into Gaming Mode by owning the
-login path with a greetd session loop. Cannot be combined with a regular
-display manager (greetd aliases `display-manager.service`), so turn off the
-one your desktop configuration enables, for example
-`services.displayManager.gdm.enable = false`.
+login path, with the display manager `steamix.loginManager` names. Cannot be
+combined with another one, so turn off the one your desktop configuration
+enables, for example `services.displayManager.gdm.enable = false`.
 
 With `autoStart = false` the module only registers the "Steam" session: pick
 it from your own display manager's session chooser; session *switching* (which
@@ -667,27 +666,29 @@ interface at all — Steam sets the game resolution directly through gamescope's
 
 ## `steamix.loginManager`
 
-Type `enum [ "greetd" "sddm" ]`, default `"greetd"`. Which display manager owns
-the login path when `steamix.autoStart` is on. The difference is not cosmetic.
+Type `enum [ "greetd" "sddm" ]`, default `"sddm"`, or `"greetd"` when
+`steamix.manager.package` is `null`, as it is without Steamix's overlay. Which
+display manager owns the login path when `steamix.autoStart` is on. The
+difference is not cosmetic.
 
-| | `greetd` | `sddm` |
+| | `sddm` | `greetd` |
 |---|---|---|
-| Needs anything outside nixpkgs | no | yes — `steamos-manager` |
-| logind session | class `greeter`, type `tty`, corrected by a `pam_env` rule | class `user`, type `wayland` natively |
-| Respawn loop | greetd's greeter slot, used kiosk-style | `sddm.autoLogin.relogin` |
-| Session switching | `steamos-session-select` writes a state file the launcher consumes | SteamOS Manager's `SessionManagement1`, which Steam drives directly |
-| Closure | small | Qt, mitigated by `sddm.wayland.enable` |
+| Needs anything outside nixpkgs | yes — `steamos-manager`, from Steamix's overlay | no |
+| logind session | class `user`, type `wayland` natively | class `greeter`, type `tty`, corrected by a `pam_env` rule |
+| Respawn loop | `sddm.autoLogin.relogin` | greetd's greeter slot, used kiosk-style |
+| Session switching | SteamOS Manager's `SessionManagement1`, which Steam drives directly | `steamos-session-select` writes a state file the launcher consumes |
+| Closure | Qt, mitigated by `sddm.wayland.enable` | small |
 
-**greetd** is the default because it is self-contained: nothing here needs a
-package nixpkgs does not have. The price is that greetd registers its sessions
-as class `greeter`, type `tty`, which desktop compositors refuse to start on,
-so the module corrects it with a `pam_env` rule — a fix that works but that
-upstream never intended.
+**sddm** is the default because it is what SteamOS itself runs, so Valve's
+software finds the shape it expects and nothing needs correcting. It also
+unlocks `steamix.manager`, which this path enables for you: switching goes
+through the interface Steam prefers, rather than through a script emulating it.
 
-**sddm** is what SteamOS itself runs, so Valve's software finds the shape it
-expects and nothing needs correcting. It also unlocks `steamix.manager`, which
-this path enables for you: switching goes through the interface Steam prefers,
-rather than through a script emulating it.
+**greetd** is self-contained: nothing here needs a package nixpkgs does not
+have. The price is that greetd registers its sessions as class `greeter`, type
+`tty`, which desktop compositors refuse to start on, so the module corrects it
+with a `pam_env` rule — a fix that works but that upstream never intended. It
+was the default before SDDM; set `steamix.loginManager = "greetd"` to keep it.
 
 Two things the module arranges on the SDDM path so it actually works:
 
