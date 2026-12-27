@@ -23,6 +23,13 @@
           plugins = with testLib.steamixPackages.deckyPlugins; [
             hltb-for-deck # frontend only
             protondb-decky # has a Python backend
+            # From Decky's store rather than a GitHub release.
+            animation-changer
+            css-loader
+            free-loader
+            playtime
+            steamgriddb
+            tab-master
           ];
         };
       };
@@ -67,6 +74,15 @@
               assert target.startswith("/nix/store/"), f"{name} -> {target}"
           wait_for_log("Loaded HLTB for Deck")
           wait_for_log("Loaded ProtonDB Badges")
+          for title in [
+              "Animation Changer",
+              "CSS Loader",
+              "Free Loader",
+              "PlayTime",
+              "SteamGridDB",
+              "TabMaster",
+          ]:
+              wait_for_log(f"Loaded {title}")
           log = decky_log()
           passive = re.findall(r"Plugin (.+) \(v[^)]*\) is passive", log)
           assert passive == ["HLTB for Deck"], f"plugins taken as frontend-only: {passive}"

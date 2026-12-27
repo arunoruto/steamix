@@ -538,8 +538,34 @@ Per-plugin *settings and data* are unaffected either way. Decky keeps those in
 inside it, which is exactly what makes read-only store paths workable here.
 
 Plugins are packaged in `packages/deckyPlugins/`, built by `buildDeckyPlugin`
-from the prebuilt tarball each plugin publishes per release. Adding one is a
-handful of lines — `pname`, `version`, `owner`, `hash`.
+from the prebuilt archive each plugin publishes per release, on GitHub (`hash`)
+or in Decky's store (`storeHash`). Adding one is a handful of lines.
+
+### Which plugins there are
+
+| Package | Plugin | Needs the Steam user |
+|---------|--------|:--------------------:|
+| `animation-changer` | Boot and suspend animations | yes |
+| `css-loader` | Themes for the Steam UI | yes |
+| `decky-lsfg-vk` | [Lossless Scaling](#steamixlosslessscaling) frame generation | yes |
+| `free-loader` | Games being given away | |
+| `hltb-for-deck` | How long a game takes to beat | |
+| `playtime` | Time played, non-Steam games included | |
+| `protondb-decky` | ProtonDB ratings on game pages | |
+| `steamgriddb` | Artwork for games, non-Steam ones included | for local files and icons |
+| `tab-master` | Your own library tabs and filters | |
+
+Decky runs plugins as the user in `steamix.decky-loader.user`, and hands them
+that user's home. The default is an account of its own, which keeps plugins out
+of your files. The ones marked above work on files in Steam's directory, so
+they need the account Steam runs as, which is how SteamOS runs them all:
+
+```nix
+steamix.decky-loader.user = config.steamix.user;
+```
+
+That gives every plugin, the ones from the in-game store included, the same
+access to your home that you have.
 
 ## `steamix.manager`
 
