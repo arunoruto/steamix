@@ -1,6 +1,6 @@
 # How it works
 
-Eight pieces, eight files:
+The main pieces:
 
 | File | Piece |
 |------|-------|
@@ -11,6 +11,8 @@ Eight pieces, eight files:
 | `tweaks.nix` | SteamOS' system tuning — zram, earlyoom, a couple of network sysctls — behind `steamix.tweaks.enable`. |
 | `decky-loader.nix` | The Decky plugin loader service, behind `steamix.decky-loader.enable`. |
 | `manager.nix` | The SteamOS Manager daemon, behind `steamix.manager.enable`. |
+| `gpu.nix` | Which GPU to run on, from the machine's hardware report: `steamix.gpu`. |
+| `updater/` | The commands behind Steam's update page and the root services that do the work, behind `steamix.updater.enable`. |
 | `default.nix` | Options, assertions, warnings. |
 
 ## The Gaming Mode session
@@ -213,6 +215,5 @@ On the desktop, a **Return to Gaming Mode** launcher entry (the same script,
   the module to one script. The SDDM path papers over the one consumer that
   matters — SteamOS Manager reads and stops `gamescope-session.service` — with
   a stand-in unit, not a real split.
-- Valve's deeper integration (steamos-manager D-Bus API, updater, power
-  button daemon, per-device quirks) is out of scope; use Jovian if you need
-  it.
+- Valve's power button daemon and per-device quirks are missing; use Jovian if
+  you need them.

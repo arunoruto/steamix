@@ -228,8 +228,9 @@ and [hardware setup & tuning](https://arunoruto.github.io/steamix/hardware-and-t
 - [x] Decky Loader with declarative plugins
 - [x] VM tests in CI, on NixOS 26.05 and unstable
 - [x] Binary cache
-- [ ] OS updates from Gaming Mode's update button, with automatic rollback
-- [ ] GPU selection from the nixos-facter hardware report
+- [x] OS updates from Gaming Mode's update button
+- [ ] Automatic rollback when an update does not boot
+- [x] GPU selection from the nixos-facter hardware report
 - [ ] Mods as Steam compatibility tools, starting with ModEngine3
 - [x] Heroic Games Launcher as an option
 - [x] Games from other launchers in the Steam library, with BoilR
