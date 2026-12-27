@@ -220,6 +220,7 @@ so an individual one can be overridden without turning the group off.
 |---------|-----|
 | `zramSwap` — zstd, 50% of RAM, priority 100 | A console has no swap partition to fall back on, and shader compilation, Proton and a browser-based UI will happily use everything. |
 | `services.earlyoom` — 5% free memory and swap | Under pressure the kernel's own OOM killer arrives long after the machine stopped responding, which on a controller-driven box means reaching for the power button. |
+| `hardware.bluetooth.settings.General.FastConnectable` | A Bluetooth controller reconnects faster when it is switched on. Does nothing while Bluetooth is off. |
 | `net.ipv4.tcp_mtu_probing = 1` | Some storefronts and matchmaking services sit behind PMTU black holes. |
 | `net.ipv4.tcp_fin_timeout = 5` | A game killed and relaunched cannot rebind its port while the old socket lingers, and the default timeout is far longer than a relaunch takes. |
 
@@ -229,6 +230,7 @@ Beyond the session itself:
 
 | Setting | Why |
 |---------|-----|
+| `boot.kernelModules` — `ntsync`, `hid_nintendo`, `hid_playstation` | Proton 11 uses `ntsync` when the module is loaded, and nothing loads it by itself. The controller drivers are there before a pad that was already on is probed. SteamOS loads the same three. |
 | `security.pam.loginLimits` — hard `nice` of `-8` for `steamix.user` | Proton runs some threads at negative niceness. Scoped to the account the session logs in as, not system-wide. |
 | A polkit rule for NetworkManager, when `steamix.user` is set and `networking.networkmanager.enable` is on | Gaming Mode's Wi-Fi settings write *system* connections, which normally needs the `networkmanager` group — impossible to grant mid-setup with only a controller in hand. Scoped to that one user's local, active session; Jovian grants it to everyone in `users`. |
 

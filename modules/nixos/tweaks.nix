@@ -23,6 +23,11 @@ in
       "net.ipv4.tcp_fin_timeout" = lib.mkDefault 5;
     };
 
+    # Answer a controller that pages the machine right away instead of on
+    # BlueZ's slower default schedule, at the price of a little idle power.
+    # Only has an effect where the consumer turned Bluetooth on.
+    hardware.bluetooth.settings.General.FastConnectable = lib.mkDefault true;
+
     # A console has no swap partition to fall back on, and shaders, Proton and
     # a browser-based UI make a machine that is happy to use all of it.
     zramSwap = {

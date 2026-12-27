@@ -461,6 +461,17 @@ in
       extraPackages32 = [ cfg.gamescope.wsi.package32 ];
     };
 
+    # ntsync backs Windows synchronisation primitives in the kernel. Proton 11
+    # uses it when /dev/ntsync exists, but nothing loads the module on its own:
+    # it has no hardware to match and no static device node. SteamOS loads it at
+    # boot too, along with the two controller drivers, so that a pad already
+    # switched on at boot does not come up on the generic HID driver first.
+    boot.kernelModules = [
+      "ntsync"
+      "hid_nintendo"
+      "hid_playstation"
+    ];
+
     # Controller access comes from hardware.steam-hardware, which
     # programs.steam turns on: it installs Valve's steam-devices rules, which
     # already tag /dev/uinput for the active session and carry uaccess rules
