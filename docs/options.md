@@ -585,6 +585,34 @@ steamix.decky-loader.user = config.steamix.user;
 That gives every plugin, the ones from the in-game store included, the same
 access to your home that you have.
 
+## `steamix.updater`
+
+OS updates from Gaming Mode: Settings > System > Check for updates builds the
+system your flake describes and installs it.
+
+| Option | Type | Default | Purpose |
+|--------|------|---------|---------|
+| `.enable` | `bool` | `false` | Let the update page update the system. |
+| `.flake` | `null or str` | `system.autoUpgrade.flake` | Where updates come from, such as `"github:alice/nixos-config#couch"`. The part after `#` defaults to the host name. |
+| `.operation` | `"boot"` or `"switch"` | `"boot"` | `boot` makes the update the next system to start, as on SteamOS. `switch` activates it at once, under a running game if there is one. |
+
+The update is whatever the flake describes at that moment, so it should be a
+place you publish to. Someone has to move its `flake.lock` forward, for example
+a scheduled CI job.
+
+Gaming Mode can only start the update: a polkit rule lets `steamix.user` start
+two root services, and the flake they build is fixed in the configuration.
+Every update is a generation, so the way back is the boot menu.
+
+Looking for an update asks for the flake's current revision, and evaluates the
+system once for each new one, at the lowest priority. For the author's
+configuration on a Core i7-8700K that takes 17 seconds and 1.7 GB of memory.
+
+With the updater off the page reports that the system is up to date, or that a
+restart is pending if a new system was installed another way. Steam's firmware
+updaters for the Deck and its dock always report nothing to do; use
+`services.fwupd` for firmware.
+
 ## `steamix.manager`
 
 [SteamOS Manager](https://gitlab.steamos.cloud/holo/steamos-manager) is the

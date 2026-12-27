@@ -28,6 +28,7 @@ in
     ./gaming-mode.nix
     ./gpu.nix
     ./tweaks.nix
+    ./updater
     ./session-select.nix
     ./autostart.nix
     ./sddm.nix
