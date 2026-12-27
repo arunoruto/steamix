@@ -220,6 +220,7 @@ so an individual one can be overridden without turning the group off.
 |---------|-----|
 | `zramSwap` — zstd, 50% of RAM, priority 100 | A console has no swap partition to fall back on, and shader compilation, Proton and a browser-based UI will happily use everything. |
 | `services.earlyoom` — 5% free memory and swap | Under pressure the kernel's own OOM killer arrives long after the machine stopped responding, which on a controller-driven box means reaching for the power button. |
+| `hardware.bluetooth.settings.General.FastConnectable` | A Bluetooth controller reconnects faster when it is switched on. Does nothing while Bluetooth is off. |
 | `net.ipv4.tcp_mtu_probing = 1` | Some storefronts and matchmaking services sit behind PMTU black holes. |
 | `net.ipv4.tcp_fin_timeout = 5` | A game killed and relaunched cannot rebind its port while the old socket lingers, and the default timeout is far longer than a relaunch takes. |
 
