@@ -12,15 +12,7 @@
   stdenvNoCC,
   armadaSource,
 }:
-let
-  socs = [
-    "SM8250"
-    "SM8550"
-    "SM8650"
-    "SM8750"
-  ];
-in
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "rocknix-abl";
   version = "1.1.8";
 
@@ -46,7 +38,7 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$dest"
     cp README "$dest/README"
 
-    for soc in ${lib.escapeShellArgs socs}; do
+    for soc in ${lib.escapeShellArgs finalAttrs.passthru.socs}; do
       payload="abl_signed-$soc.elf"
       read -r size hash < <(awk -v v="$version" -v s="$soc" '$1 == v && $2 == s { print $3, $4 }' releases.tsv)
       if [ -z "$hash" ] \
@@ -68,6 +60,13 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
+  passthru.socs = [
+    "SM8250"
+    "SM8550"
+    "SM8650"
+    "SM8750"
+  ];
+
   meta = {
     description = "Bootloader that boots Linux on Snapdragon handhelds, with Armada's flashing scripts";
     homepage = "https://github.com/ROCKNIX/abl";
@@ -76,4 +75,4 @@ stdenvNoCC.mkDerivation {
     sourceProvenance = [ lib.sourceTypes.binaryFirmware ];
     platforms = lib.platforms.all;
   };
-}
+})

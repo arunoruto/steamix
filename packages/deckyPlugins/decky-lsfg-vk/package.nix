@@ -20,71 +20,30 @@
   autoPatchelfHook,
   qt6,
   libGL,
+  nix-update-script,
 }:
-let
-  upstream = buildDeckyPlugin {
-    pname = "decky-lsfg-vk";
-    version = "0.14.4";
-    owner = "xXJSONDeruloXx";
-    asset = "Decky.LSFG-VK.zip";
-    hash = "sha256-IS/5+1tiSGYwIXtlcZ0aq5gNjC3HNUQ4pfU5vOJXadQ=";
-  };
+buildDeckyPlugin (finalAttrs: {
+  pname = "decky-lsfg-vk";
+  version = "0.14.4";
+  owner = "xXJSONDeruloXx";
+  asset = "Decky.LSFG-VK.zip";
+  hash = "sha256-IS/5+1tiSGYwIXtlcZ0aq5gNjC3HNUQ4pfU5vOJXadQ=";
 
-  archiveName = "lsfg-vk-2.0.0.tar.xz";
+  # Also set by buildDeckyPlugin; repeated here because the repo requires
+  # every package.nix to opt in visibly (scripts/check-new-packages.sh).
+  __structuredAttrs = true;
+  strictDeps = true;
 
-  # The bundled lsfg-vk, with its two programs patched to run on NixOS.
-  payload = stdenv.mkDerivation {
-    pname = "decky-lsfg-vk-payload";
-    inherit (upstream) version;
-
-    src = "${upstream}/decky-lsfg-vk/bin/${archiveName}";
-    dontUnpack = true;
-
-    __structuredAttrs = true;
-    strictDeps = true;
-
-    nativeBuildInputs = [
-      autoPatchelfHook
-      qt6.wrapQtAppsHook
-    ];
-    buildInputs = [
-      (lib.getLib stdenv.cc.cc)
-      qt6.qtbase
-      qt6.qtdeclarative
-      libGL
-    ];
-
-    # Only the two programs are patched, by hand below; the layers must stay
-    # untouched for the games that load them.
-    dontAutoPatchelf = true;
-    dontWrapQtApps = true;
-    dontPatchELF = true;
-    dontStrip = true;
-
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out"
-      tar -xJf "$src" -C "$out"
-      runHook postInstall
-    '';
-
-    postFixup = ''
-      autoPatchelf "$out/bin"
-      wrapQtApp "$out/bin/lsfg-vk-ui"
-    '';
-  };
-in
-upstream.overrideAttrs (old: {
-  postInstall = (old.postInstall or "") + ''
-    dir="$out/decky-lsfg-vk"
+  postInstall = ''
+    dir="$out/${finalAttrs.passthru.deckyPluginName}"
 
     # The archive the plugin installs from, rebuilt from the payload. Left
     # uncompressed so Nix sees the store paths inside it and keeps them; the
     # installer opens it with tarfile's "r:*", whatever the extension says.
     work=$(mktemp -d)
-    cp -r ${payload}/. "$work/"
+    cp -r ${finalAttrs.passthru.payload}/. "$work/"
     chmod -R u+w "$work"
-    tar --format=gnu -C "$work" -cf "$dir/bin/${archiveName}" \
+    tar --format=gnu -C "$work" -cf "$dir/bin/${finalAttrs.passthru.archiveName}" \
       ./bin/lsfg-vk-cli ./bin/lsfg-vk-ui \
       ./lib/liblsfg-vk-layer.so ./lib/liblsfg-vk-layer.x86.so \
       ./share/vulkan/implicit_layer.d/VkLayer_LSFGVK_frame_generation.json \
@@ -95,16 +54,60 @@ upstream.overrideAttrs (old: {
     substituteInPlace "$dir/py_modules/lsfg_vk/runtime_service.py" \
       --replace-fail \
         'self.cli_path = self.local_bin_dir / CLI_FILENAME' \
-        'self.cli_path = Path("${payload}/bin/lsfg-vk-cli")'
+        'self.cli_path = Path("${finalAttrs.passthru.payload}/bin/lsfg-vk-cli")'
   '';
 
-  passthru = old.passthru // {
-    inherit payload;
+  passthru = {
+    # The lsfg-vk build inside the plugin.
+    archiveName = "lsfg-vk-2.0.0.tar.xz";
+
+    # The bundled lsfg-vk, with its two programs patched to run on NixOS.
+    payload = stdenv.mkDerivation {
+      pname = "decky-lsfg-vk-payload";
+      inherit (finalAttrs) version;
+
+      src = "${finalAttrs.src}/bin/${finalAttrs.passthru.archiveName}";
+      dontUnpack = true;
+
+      __structuredAttrs = true;
+      strictDeps = true;
+
+      nativeBuildInputs = [
+        autoPatchelfHook
+        qt6.wrapQtAppsHook
+      ];
+      buildInputs = [
+        (lib.getLib stdenv.cc.cc)
+        qt6.qtbase
+        qt6.qtdeclarative
+        libGL
+      ];
+
+      # Only the two programs are patched, by hand below; the layers must stay
+      # untouched for the games that load them.
+      dontAutoPatchelf = true;
+      dontWrapQtApps = true;
+      dontPatchELF = true;
+      dontStrip = true;
+
+      installPhase = ''
+        runHook preInstall
+        mkdir -p "$out"
+        tar -xJf "$src" -C "$out"
+        runHook postInstall
+      '';
+
+      postFixup = ''
+        autoPatchelf "$out/bin"
+        wrapQtApp "$out/bin/lsfg-vk-ui"
+      '';
+    };
+
+    updateScript = nix-update-script { };
   };
 
-  meta = old.meta // {
+  meta = {
     description = "Decky plugin for Lossless Scaling frame generation through lsfg-vk";
-    homepage = "https://github.com/xXJSONDeruloXx/decky-lsfg-vk";
     # The plugin is BSD-3-Clause; the lsfg-vk build it carries is
     # CC BY-NC-ND 4.0, which is neither free nor redistributable.
     license = with lib.licenses; [

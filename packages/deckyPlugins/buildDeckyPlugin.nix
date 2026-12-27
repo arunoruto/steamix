@@ -110,8 +110,7 @@ lib.extendMkDerivation {
         deckyPluginName = repo;
       }
       // lib.optionalAttrs (storeHash != null) {
-        # nix-update cannot ask Decky's store. In a checkout:
-        #   nix run .#deckyPlugins.<name>.updateScript
+        # nix-update cannot ask Decky's store, so this does. `just bump` runs it.
         updateScript = writeShellApplication {
           name = "update-${pname}";
           runtimeInputs = [
