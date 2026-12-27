@@ -40,6 +40,10 @@ let
   ++ lib.optional cfg.vrr.enable "--adaptive-sync"
   ++ lib.optional cfg.tearing.enable "--immediate-flips"
   ++ lib.optional cfg.mangoapp.enable "--mangoapp"
+  ++ lib.optionals (cfg.gpu.id != null && !lib.elem "--prefer-vk-device" cfg.gamescope.args) [
+    "--prefer-vk-device"
+    cfg.gpu.id
+  ]
   ++ cfg.gamescope.args;
 
   # Capability flags the Steam client reads once, at startup, to decide which

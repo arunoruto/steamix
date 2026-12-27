@@ -10,21 +10,18 @@
   unzip,
   file,
 }:
-let
-  sources = lib.importJSON ./sources.json;
-in
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "steam-arm-bootstrap";
-  inherit (sources.client) version;
+  inherit (finalAttrs.passthru.sources.client) version;
 
   srcs = [
     (fetchurl {
-      url = "https://client-update.steamstatic.com/${sources.client.seed.file}";
-      sha256 = sources.client.seed.sha256;
+      url = "https://client-update.steamstatic.com/${finalAttrs.passthru.sources.client.seed.file}";
+      sha256 = finalAttrs.passthru.sources.client.seed.sha256;
     })
     (fetchurl {
-      url = "https://repo.steampowered.com/steamrt3c/images/${sources.runtime.version}/steam-runtime-steamrt-arm64.tar.xz";
-      sha256 = sources.runtime.sha256;
+      url = "https://repo.steampowered.com/steamrt3c/images/${finalAttrs.passthru.sources.runtime.version}/steam-runtime-steamrt-arm64.tar.xz";
+      sha256 = finalAttrs.passthru.sources.runtime.sha256;
     })
   ];
 
@@ -78,14 +75,18 @@ stdenvNoCC.mkDerivation {
     ln -s "../../''${ibus#"$steam/"}" "$steam/lib/aarch64-linux-gnu/libibus-1.0.so.5"
 
     mkdir -p "$steam/package"
-    echo ${sources.client.channel} > "$steam/package/beta"
+    echo ${finalAttrs.passthru.sources.client.channel} > "$steam/package/beta"
 
     test -x "$steam/steamrtarm64/steam"
 
     runHook postInstall
   '';
 
-  passthru.updateScript = ./update.py;
+  passthru = {
+    # Written by the update script.
+    sources = lib.importJSON ./sources.json;
+    updateScript = ./update.py;
+  };
 
   meta = {
     description = "Seed of Valve's ARM64 Steam client and its runtime";
@@ -96,4 +97,4 @@ stdenvNoCC.mkDerivation {
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "aarch64-linux" ];
   };
-}
+})

@@ -32,23 +32,12 @@ non-Nix user can live with. They are also the strongest demo material.
 
 ### OS updates from Gaming Mode
 
-Steam's "Check for updates" button in Gaming Mode runs an executable named
-`steamos-update`. The contract is small: `steamos-update check` exits `0`
-when an update is available and `7` when the system is up to date, and the
-real run prints progress percentages that the client (and KDE Discover's
-SteamOS backend) renders. Jovian stubs it to "nothing to do".
+Done (2026-12-27): [`steamix.updater`](./options.md#steamixupdater). Steam's
+update page builds the system the configured flake describes and makes it the
+next one to boot.
 
-Implement it for real:
-
-1. fetch the configured flake ref;
-2. build the toplevel and compare it against the running system — identical
-   store path means exit `7`;
-3. `nixos-rebuild switch` with progress lines on stdout, so the Deck UI shows
-   a bar instead of a spinner.
-
-SteamOS branches map onto flake refs, so `steamos-select-branch` becomes
-stable / unstable / your fork. This is the single feature that demonstrates
-the whole pitch: an update applied from the Deck UI, then a rollback.
+Still open: `steamos-select-branch` reports a single branch. SteamOS branches
+map onto flake refs, so it could become stable / unstable / your fork.
 
 ### Automatic rollback on a broken boot
 
@@ -58,7 +47,8 @@ brake" as a known limitation. NixOS has boot counting through
 falls back to the previous generation. Pair it with a session watchdog — the
 greetd loop or SDDM relogin failing a few times in a row counts the boot as
 failed — and a bad gamescope or driver update heals itself. This is SteamOS'
-A/B slot fallback, built from generations.
+A/B slot fallback, built from generations. With updates now one button away
+from people who cannot use a boot menu, this is the next thing to build.
 
 ### A binary cache
 
@@ -84,14 +74,31 @@ NixOS options, policy left to the consumer.
 
 ### Hardware from the facter report
 
-The [two-GPU trap](./hardware-and-tuning.md#machines-with-two-gpus) is the
-strongest case. A facter report lists every graphics card with PCI vendor
-and device IDs, so the module can derive `--prefer-vk-device` and
-`steamix.mangoapp.pciDev` for the discrete card by default, and only ask the
-user when the report is absent or ambiguous. The same idea covers picking
-`linuxPackages_latest` for a GPU the LTS kernel does not know yet. This is
-how the project beats Jovian on generic hardware without writing per-device
-modules.
+The GPU choice is done (2026-12-27): [`steamix.gpu`](./options.md#steamixgpu)
+picks the discrete card for gamescope and the performance overlay. The same
+idea covers picking `linuxPackages_latest` for a GPU the LTS kernel does not
+know yet. This is how the project beats Jovian on generic hardware without
+writing per-device modules.
+
+### The power button
+
+On SteamOS the button goes to Steam: a short press suspends, a long press opens
+the power menu. Here logind handles it and shuts the machine down. Jovian packages Valve's `powerbuttond` and
+tells logind to ignore the key. It has to stay an option: suspend is only as
+good as the board's firmware and GPU driver, and a desktop that does not wake
+up again is worse than one that turns off.
+
+### GPU power limits on a desktop
+
+SteamOS Manager offers a TDP slider only on machines it has a device file for.
+The file is short, and its values are in the card's hwmon directory, so
+`steamix.manager.gpuPowerLimit.enable` could write one for the card
+`steamix.gpu` picked.
+
+### SD cards and external drives
+
+SteamOS mounts them when they are plugged in, so a Steam library on one shows
+up by itself. Nothing here does that yet.
 
 ### Handhelds
 
@@ -153,8 +160,9 @@ Cheap wins on top of upstream options:
 
 - `services.sunshine` needs only session wiring and the capture capability to
   stream Gaming Mode to Moonlight clients;
-- `services.scx` with `scx_lavd` is the gaming scheduler Bazzite and CachyOS
-  advertise, and here it is one option.
+- `services.scx-loader` with `scx_lavd` is the gaming scheduler Jovian runs by
+  default, and here it is one option. Measure it on a desktop before making it a
+  default.
 
 ### Upstream the session
 
@@ -172,7 +180,8 @@ module in a VM and drive it end to end, against both nixpkgs channels, in CI.
 See [Testing](./testing.md). They found three bugs on their first runs that
 the host using the module never showed.
 
-Still to cover: the updater and rollback once they exist. A test that runs
+The `updater` test covers the update button. Still to cover: rollback, once it
+exists. A test that runs
 the real gamescope would need a Vulkan device with a DRM render node inside
 the VM, which today means virtio-gpu with Venus and a host GPU — out of reach
 for sandboxed builds.
@@ -312,10 +321,9 @@ handheld" would make a strong closing slide.
 
 ## Order of work
 
-1. **The update button with rollback**, **the facter-driven GPU pin**, and
-   **the compat-tool mod wrapper**. Each is a weekend of work, each is
-   demoable on stage, and together they make the "your machine, still a
-   console" argument.
+1. **Automatic rollback**, now that the update button and the facter-driven
+   GPU pin are done, then **the compat-tool mod wrapper**. Together they make
+   the "your machine, still a console" argument.
 2. **The settings file**, because it is the contract the GUI needs.
 3. **The GUI**, as a Decky plugin.
 4. Handhelds, launchers, emulation, streaming — the breadth that makes the

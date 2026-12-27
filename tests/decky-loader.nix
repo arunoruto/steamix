@@ -23,6 +23,13 @@
           plugins = with testLib.steamixPackages.deckyPlugins; [
             hltb-for-deck # frontend only
             protondb-decky # has a Python backend
+            # From Decky's store rather than a GitHub release.
+            animation-changer
+            css-loader
+            free-loader
+            playtime
+            steamgriddb
+            tab-master
           ];
         };
       };
@@ -42,6 +49,8 @@
       plugins = "${nodes.machine.steamix.decky-loader.stateDir}/plugins";
     in
     ''
+      import re
+
       def decky_log():
           return machine.succeed("journalctl -b -u decky-loader.service --no-pager -o cat")
 
@@ -65,9 +74,18 @@
               assert target.startswith("/nix/store/"), f"{name} -> {target}"
           wait_for_log("Loaded HLTB for Deck")
           wait_for_log("Loaded ProtonDB Badges")
+          for title in [
+              "Animation Changer",
+              "CSS Loader",
+              "Free Loader",
+              "PlayTime",
+              "SteamGridDB",
+              "TabMaster",
+          ]:
+              wait_for_log(f"Loaded {title}")
           log = decky_log()
-          assert "Plugin HLTB for Deck is passive" in log, "frontend-only plugin not passive"
-          assert "Plugin ProtonDB Badges is passive" not in log, "backend plugin taken as passive"
+          passive = re.findall(r"Plugin (.+) \(v[^)]*\) is passive", log)
+          assert passive == ["HLTB for Deck"], f"plugins taken as frontend-only: {passive}"
           assert "Could not load" not in log, log
 
       with subtest("plugin backends drop to the unprivileged user"):

@@ -228,8 +228,9 @@ and [hardware setup & tuning](https://arunoruto.github.io/steamix/hardware-and-t
 - [x] Decky Loader with declarative plugins
 - [x] VM tests in CI, on NixOS 26.05 and unstable
 - [x] Binary cache
-- [ ] OS updates from Gaming Mode's update button, with automatic rollback
-- [ ] GPU selection from the nixos-facter hardware report
+- [x] OS updates from Gaming Mode's update button
+- [ ] Automatic rollback when an update does not boot
+- [x] GPU selection from the nixos-facter hardware report
 - [ ] Mods as Steam compatibility tools, starting with ModEngine3
 - [x] Heroic Games Launcher as an option
 - [x] Games from other launchers in the Steam library, with BoilR
@@ -254,7 +255,11 @@ tests:
 nix build -L .#checks.x86_64-linux.greetd
 ```
 
-The VM tests are `greetd`, `sddm`, `steamos-manager`, `decky-loader` and
+With [just](https://just.systems) installed, `just` lists shortcuts for these,
+and `just bump packages/deckyPlugins/steamgriddb` updates a package to its
+newest version.
+
+The VM tests are `greetd`, `sddm`, `steamos-manager`, `decky-loader`, `updater` and
 `library`; `options` checks simple options by evaluation alone and
 `decky-lsfg-vk` drives a plugin's backend directly; the
 [testing guide](https://arunoruto.github.io/steamix/testing.html) covers what

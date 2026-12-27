@@ -160,9 +160,9 @@ covers most of it.
   crash-looping into a black screen, switch to another VT
   (Ctrl+Alt+F2), log in, and roll back — the loop never blocks a text
   console. See [known limitations](./how-it-works.md#known-limitations).
-- **Updates**: Gaming Mode's own "check for updates" updates games, not the
-  OS — system updates stay `nixos-rebuild` / your deploy tool. SteamOS-style
-  atomic OS updates are exactly what NixOS generations already are.
+- **Updates**: [`steamix.updater`](./options.md#steamixupdater) makes Gaming
+  Mode's "check for updates" update the OS. Without it, system updates stay
+  `nixos-rebuild` / your deploy tool.
 
 ## Machines with two GPUs
 
@@ -176,7 +176,10 @@ iGPU, open a DRM node with no connected output, fail to create a backend, and
 leave you at a black screen with greetd looping until it hits its restart
 limit.
 
-Pin it by PCI ID:
+With a [NixOS Facter](https://github.com/nix-community/nixos-facter) report in
+`hardware.facter.reportPath`, Steamix pins the discrete card by itself; see
+[`steamix.gpu`](./options.md#steamixgpu). Without one, or with several discrete
+cards, pin it by PCI ID:
 
 ```nix
 steamix.gamescope.args = [

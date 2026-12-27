@@ -464,7 +464,82 @@ let
       ) kioskWithGamingMode.assertions) "no failing assertion")
     ];
 
-  cases = heroicCases ++ losslessScalingCases ++ losslessDeckyCases ++ protonCases ++ emulationCases;
+  gpuCases =
+    let
+      # Cards as they appear in NixOS Facter reports of real machines.
+      card = bus: vendor: device: {
+        sysfs_bus_id = bus;
+        base_class.hex = "0003";
+        vendor.hex = vendor;
+        device.hex = device;
+      };
+      intelIntegrated = card "0000:00:02.0" "8086" "3e92";
+      amdIntegrated = card "0000:09:00.0" "1002" "1638";
+      amdSecurityProcessor = {
+        sysfs_bus_id = "0000:09:00.2";
+        base_class.hex = "0010";
+      };
+      radeon = card "0000:03:00.0" "1002" "7590";
+      arc = card "0000:05:00.0" "8086" "56a6";
+      serverDisplay = card "0000:06:00.0" "1a03" "2000";
+
+      gpuOf =
+        cards: extra:
+        (evalWith {
+          steamix = {
+            enable = true;
+          }
+          // extra;
+          hardware.facter.report.hardware = {
+            graphics_card = cards;
+            pci = [ amdSecurityProcessor ];
+          };
+        }).steamix;
+      idOf = cards: (gpuOf cards { }).gpu.id;
+      show = id: if id == null then "null" else id;
+      expect =
+        name: cards: id:
+        check name (idOf cards == id) (show (idOf cards));
+
+      pinned = gpuOf [ radeon intelIntegrated ] { };
+      overridden = gpuOf [ radeon intelIntegrated ] { mangoapp.pciDev = "0000:00:02.0"; };
+    in
+    [
+      (expect "a discrete card wins over Intel integrated graphics" [
+        intelIntegrated
+        radeon
+      ] "1002:7590")
+      (expect "a discrete card wins over AMD integrated graphics" [
+        amdIntegrated
+        arc
+      ] "8086:56a6")
+      (expect "one GPU needs no choice" [ radeon ] null)
+      (expect "a server board's display chip is not a choice" [
+        radeon
+        serverDisplay
+      ] null)
+      (expect "two discrete cards are left to the user" [
+        radeon
+        arc
+      ] null)
+      (check "the overlay reports on the chosen card" (pinned.mangoapp.pciDev == "0000:03:00.0") (
+        show pinned.mangoapp.pciDev
+      ))
+      (check "steamix.mangoapp.pciDev can still be set" (overridden.mangoapp.pciDev == "0000:00:02.0") (
+        show overridden.mangoapp.pciDev
+      ))
+      (check "no report, no choice" (
+        (evalWith { steamix.enable = true; }).steamix.gpu.id == null
+      ) "an id")
+    ];
+
+  cases =
+    heroicCases
+    ++ losslessScalingCases
+    ++ losslessDeckyCases
+    ++ protonCases
+    ++ emulationCases
+    ++ gpuCases;
 in
 assert lib.all (x: x) cases;
 pkgs.runCommand "steamix-options" { } ''

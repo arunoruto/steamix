@@ -118,9 +118,9 @@ at full scale on a 4K screen the dense levels would run off both edges.
 
 ### `steamix.mangoapp.pciDev`
 
-Type `null or str`, default `null`, example `"0000:03:00.0"`. PCI address of
-the GPU the overlay reports on (MangoHud's `pci_dev`, written as `lspci -D`
-prints it).
+Type `null or str`, default [`steamix.gpu.address`](#steamixgpu), example
+`"0000:03:00.0"`. PCI address of the GPU the overlay reports on (MangoHud's
+`pci_dev`, written as `lspci -D` prints it).
 
 Only meaningful on a machine with more than one GPU: MangoHud enumerates every
 GPU and picks one itself, which need not be the one gamescope renders with — a
@@ -199,6 +199,24 @@ steamix.gamescope.wsi = {
   package32 = newer.pkgsi686Linux.gamescope-wsi;
 };
 ```
+
+## `steamix.gpu`
+
+Which GPU Gaming Mode runs on. Only matters on a machine with more than one,
+where nothing else makes gamescope prefer the discrete card (see
+[Machines with two GPUs](./hardware-and-tuning.md#machines-with-two-gpus)).
+
+| Option | Type | Default | Purpose |
+|--------|------|---------|---------|
+| `.id` | `null or str` | the discrete card | PCI vendor and device ID, such as `"1002:7590"`; passed to gamescope as `--prefer-vk-device`. |
+| `.address` | `null or str` | the same card | PCI address, such as `"0000:03:00.0"`; the default for `steamix.mangoapp.pciDev`. |
+
+The defaults come from the machine's
+[NixOS Facter](https://github.com/nix-community/nixos-facter) report
+(`hardware.facter.reportPath`). They are set when the report shows exactly one
+discrete card next to integrated graphics, and stay `null` without a report,
+with a single GPU, or with several discrete cards. A `--prefer-vk-device` in
+`steamix.gamescope.args` takes precedence.
 
 ## `steamix.binaryCache.enable`
 
@@ -538,8 +556,62 @@ Per-plugin *settings and data* are unaffected either way. Decky keeps those in
 inside it, which is exactly what makes read-only store paths workable here.
 
 Plugins are packaged in `packages/deckyPlugins/`, built by `buildDeckyPlugin`
-from the prebuilt tarball each plugin publishes per release. Adding one is a
-handful of lines — `pname`, `version`, `owner`, `hash`.
+from the prebuilt archive each plugin publishes per release, on GitHub (`hash`)
+or in Decky's store (`storeHash`). Adding one is a handful of lines.
+
+### Which plugins there are
+
+| Package | Plugin | Needs the Steam user |
+|---------|--------|:--------------------:|
+| `animation-changer` | Boot and suspend animations | yes |
+| `css-loader` | Themes for the Steam UI | yes |
+| `decky-lsfg-vk` | [Lossless Scaling](#steamixlosslessscaling) frame generation | yes |
+| `free-loader` | Games being given away | |
+| `hltb-for-deck` | How long a game takes to beat | |
+| `playtime` | Time played, non-Steam games included | |
+| `protondb-decky` | ProtonDB ratings on game pages | |
+| `steamgriddb` | Artwork for games, non-Steam ones included | for local files and icons |
+| `tab-master` | Your own library tabs and filters | |
+
+Decky runs plugins as the user in `steamix.decky-loader.user`, and hands them
+that user's home. The default is an account of its own, which keeps plugins out
+of your files. The ones marked above work on files in Steam's directory, so
+they need the account Steam runs as, which is how SteamOS runs them all:
+
+```nix
+steamix.decky-loader.user = config.steamix.user;
+```
+
+That gives every plugin, the ones from the in-game store included, the same
+access to your home that you have.
+
+## `steamix.updater`
+
+OS updates from Gaming Mode: Settings > System > Check for updates builds the
+system your flake describes and installs it.
+
+| Option | Type | Default | Purpose |
+|--------|------|---------|---------|
+| `.enable` | `bool` | `false` | Let the update page update the system. |
+| `.flake` | `null or str` | `system.autoUpgrade.flake` | Where updates come from, such as `"github:alice/nixos-config#couch"`. The part after `#` defaults to the host name. |
+| `.operation` | `"boot"` or `"switch"` | `"boot"` | `boot` makes the update the next system to start, as on SteamOS. `switch` activates it at once, under a running game if there is one. |
+
+The update is whatever the flake describes at that moment, so it should be a
+place you publish to. Someone has to move its `flake.lock` forward, for example
+a scheduled CI job.
+
+Gaming Mode can only start the update: a polkit rule lets `steamix.user` start
+two root services, and the flake they build is fixed in the configuration.
+Every update is a generation, so the way back is the boot menu.
+
+Looking for an update asks for the flake's current revision, and evaluates the
+system once for each new one, at the lowest priority. For the author's
+configuration on a Core i7-8700K that takes 17 seconds and 1.7 GB of memory.
+
+With the updater off the page reports that the system is up to date, or that a
+restart is pending if a new system was installed another way. Steam's firmware
+updaters for the Deck and its dock always report nothing to do; use
+`services.fwupd` for firmware.
 
 ## `steamix.manager`
 
