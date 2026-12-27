@@ -44,6 +44,11 @@ features:
         - title: Decky Loader
           text: Plugins declared in Nix or installed from the in-game store, side by side.
           option: steamix.decky-loader.enable
+        - title: System updates from Gaming Mode
+          text: >-
+            Steam's update page builds the system your flake describes and
+            makes it the next one to boot.
+          option: steamix.updater.enable
         - title: Heroic Games Launcher
           text: For Epic, GOG and Amazon libraries.
           option: steamix.heroic.enable
@@ -111,9 +116,9 @@ limits:
       family.
     - "**The desktop must be a Wayland session.** GNOME and Plasma both are."
     - >-
-      **Steam's update button updates games, not the system.** System updates
-      stay with `nixos-rebuild`; doing them from Gaming Mode is on the
-      [roadmap](/docs/roadmap.md).
+      **A bad update is not undone for you.** Every update keeps the previous
+      system in the boot menu, but you have to pick it there; doing that
+      automatically is on the [roadmap](/docs/roadmap.md).
     - >-
       **Nothing slows down a session that keeps crashing.** If a broken driver
       leaves a black screen, switch to another virtual terminal and
