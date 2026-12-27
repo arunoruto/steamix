@@ -1,4 +1,4 @@
-# The default login path end to end: boot into Gaming Mode through the greetd
+# The greetd login path end to end: boot into Gaming Mode through the greetd
 # loop, "Switch to Desktop", "Return to Gaming Mode", and recover from a
 # crashed session, with the real greetd, PAM stack, logind, launcher, session
 # script and switcher. Steam, gamescope and the desktop are stand-ins (see
@@ -18,6 +18,7 @@
       steamix = {
         enable = true;
         user = "alice";
+        loginManager = "greetd";
         desktopSession = "fake-desktop";
         # Both must reach the session untouched.
         gamescope = {

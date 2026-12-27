@@ -74,9 +74,9 @@ that breaks something is one boot-menu entry away from being undone.
 - **Gaming Mode modelled on Valve's session**: two Xwayland servers, the
   gamescope WSI layer, and the capability flags that make HDR, VRR, tearing
   and the performance overlay appear in Steam's menus.
-- **Switch to Desktop and back**, through either a self-contained greetd loop
-  or SDDM with SteamOS Manager, the way SteamOS itself does it. Rebooting or a
-  crash always lands in Gaming Mode.
+- **Switch to Desktop and back**, through SDDM and SteamOS Manager the way
+  SteamOS itself does it, or through a self-contained greetd loop. Rebooting
+  or a crash always lands in Gaming Mode.
 - **Living-room defaults**: HDR and VRR on, a performance overlay sized for
   the connected display, SteamOS' memory and network tuning.
 - **Decky Loader with one option**, plugins declared in Nix or installed from
@@ -202,11 +202,10 @@ steamix.proton = {
 };
 ```
 
-The SteamOS-shaped login path, where Steam switches sessions through SteamOS
-Manager:
+The self-contained login path, without SDDM and SteamOS Manager:
 
 ```nix
-steamix.loginManager = "sddm";
+steamix.loginManager = "greetd";
 ```
 
 Anything gamescope takes, one list element per argument:
@@ -224,7 +223,7 @@ and [hardware setup & tuning](https://arunoruto.github.io/steamix/docs/hardware-
 
 ## Roadmap
 
-- [x] Gaming Mode with Switch to Desktop, on greetd and on SDDM
+- [x] Gaming Mode with Switch to Desktop, on SDDM and on greetd
 - [x] Decky Loader with declarative plugins
 - [x] VM tests in CI, on NixOS 26.05 and unstable
 - [x] Binary cache

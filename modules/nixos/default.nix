@@ -64,25 +64,26 @@ in
         "greetd"
         "sddm"
       ];
-      default = "greetd";
+      default = if cfg.manager.package != null then "sddm" else "greetd";
+      defaultText = lib.literalExpression ''if config.steamix.manager.package != null then "sddm" else "greetd"'';
       description = ''
         Which display manager owns the login path when
         {option}`steamix.autoStart` is on. Two shapes, and the difference is
         not cosmetic:
-
-        `greetd` is self-contained. It needs nothing outside nixpkgs, and
-        session switching goes through the `steamos-session-select` script
-        this module ships. The cost is that greetd registers its sessions as
-        logind class `greeter`, type `tty`, so the module corrects that with a
-        `pam_env` rule for desktop compositors to be willing to start.
 
         `sddm` is what SteamOS itself runs, and matches what Valve's software
         expects. Sessions come out as class `user`, type `wayland` with no
         correction needed, and switching goes through SteamOS Manager's
         `SessionManagement1` interface — the path the Steam client prefers.
         It requires {option}`steamix.manager` and therefore a
-        `steamos-manager` package, which nixpkgs does not have; an assertion
-        will tell you if it is missing.
+        `steamos-manager` package. nixpkgs does not have one; Steamix's
+        overlay does, and without one the default is `greetd`.
+
+        `greetd` is self-contained. It needs nothing outside nixpkgs, and
+        session switching goes through the `steamos-session-select` script
+        this module ships. The cost is that greetd registers its sessions as
+        logind class `greeter`, type `tty`, so the module corrects that with a
+        `pam_env` rule for desktop compositors to be willing to start.
       '';
     };
 

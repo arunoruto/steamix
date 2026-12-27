@@ -10,7 +10,7 @@ It is deliberately *not* [Jovian-NixOS](https://github.com/Jovian-Experiments/Jo
 Jovian ships Valve's full stack (powerbuttond, the vendor gamescope-session,
 Deck hardware support) and is the right choice for an actual Steam Deck.
 Steamix instead builds the parts a PC needs: a gamescope session modelled on
-Valve's, a session switcher, and a login loop on greetd or SDDM. It is aimed
+Valve's, a session switcher, and a login loop on SDDM or greetd. It is aimed
 at ordinary PCs used as living-room machines, and leans on upstream nixpkgs'
 gamescope and Steam rather than Valve's patched builds.
 

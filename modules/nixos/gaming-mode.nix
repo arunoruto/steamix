@@ -17,6 +17,10 @@
 let
   cfg = config.steamix;
 
+  # Whether this module's own SDDM setup (./sddm.nix) starts the session.
+  # loginManager alone does not say so: it keeps its default with autoStart off.
+  sddmLogin = cfg.autoStart && cfg.loginManager == "sddm";
+
   gamescopeArgs = [
     # Steam integration: the atoms/XWM protocol Steam drives Gaming Mode with.
     "--steam"
@@ -351,7 +355,7 @@ let
     # x11 inside Gaming Mode, and leaking that into the user manager would
     # follow us into Desktop Mode.
 
-    ${lib.optionalString (cfg.manager.enable && cfg.loginManager == "sddm") ''
+    ${lib.optionalString (cfg.manager.enable && sddmLogin) ''
       # SteamOS Manager ends a session by stopping graphical-session.target,
       # which on SteamOS proper takes the whole session down because every
       # session unit is bound to it. Here gamescope is a plain child of
@@ -415,14 +419,17 @@ let
   # Manager asks for "gamescope-wayland.desktop" by name when Steam requests
   # game mode, and that string is not configurable, so the session has to
   # answer to it or switching back from the desktop fails.
-  sessionAliases = [ "steam" ] ++ lib.optional (cfg.loginManager == "sddm") "gamescope-wayland";
+  #
+  # Only there: with autoStart off, the session is one entry in somebody
+  # else's login screen, where a second "Steam" would be a duplicate.
+  sessionAliases = [ "steam" ] ++ lib.optional sddmLogin "gamescope-wayland";
 
   sessionPackage =
     (pkgs.writeTextDir "share/wayland-sessions/steam.desktop" sessionEntry).overrideAttrs
       (old: {
         buildCommand =
           old.buildCommand
-          + lib.optionalString (cfg.loginManager == "sddm") ''
+          + lib.optionalString sddmLogin ''
             ln -s steam.desktop "$out/share/wayland-sessions/gamescope-wayland.desktop"
           '';
         passthru.providedSessions = sessionAliases;

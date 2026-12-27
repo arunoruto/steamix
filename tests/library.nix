@@ -84,6 +84,7 @@ in
       steamix = {
         enable = true;
         user = "alice";
+        loginManager = "greetd";
         library.boilr = {
           enable = true;
           steamGridDbKeyFile = "/etc/steamgriddb-key";

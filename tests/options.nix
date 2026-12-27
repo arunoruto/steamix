@@ -533,13 +533,74 @@ let
       ) "an id")
     ];
 
+  loginManagerCases =
+    let
+      # Stands in for SteamOS Manager, which tests get no overlay for.
+      manager = pkgs.writeShellScriptBin "steamosctl" "";
+      sessionsOf = config: config.services.displayManager.sessionData.sessionNames;
+
+      withoutPackage = evalWith { steamix.enable = true; };
+      withPackage = evalWith {
+        steamix.enable = true;
+        steamix.manager.package = manager;
+      };
+      greetd = evalWith {
+        steamix.enable = true;
+        steamix.manager.package = manager;
+        steamix.loginManager = "greetd";
+      };
+      ownLogin = evalWith {
+        steamix.enable = true;
+        steamix.autoStart = false;
+        steamix.manager.package = manager;
+        services.displayManager.gdm.enable = true;
+      };
+      runs = config: {
+        sddm = config.services.displayManager.sddm.enable;
+        greetd = config.services.greetd.enable;
+        manager = config.steamix.manager.enable;
+      };
+      expect =
+        name: config: wanted:
+        check name (runs config == wanted) (builtins.toJSON (runs config));
+    in
+    [
+      (expect "SDDM is the login path with a SteamOS Manager package" withPackage {
+        sddm = true;
+        greetd = false;
+        manager = true;
+      })
+      (expect "greetd is the login path without one" withoutPackage {
+        sddm = false;
+        greetd = true;
+        manager = false;
+      })
+      (expect "greetd can still be chosen" greetd {
+        sddm = false;
+        greetd = true;
+        manager = false;
+      })
+      (expect "autoStart = false leaves the login path alone" ownLogin {
+        sddm = false;
+        greetd = false;
+        manager = false;
+      })
+      (check "SteamOS Manager finds Gaming Mode under Valve's name" (lib.elem "gamescope-wayland" (
+        sessionsOf withPackage
+      )) (toString (sessionsOf withPackage)))
+      (check "another login screen lists Gaming Mode once" (
+        !lib.elem "gamescope-wayland" (sessionsOf ownLogin)
+      ) (toString (sessionsOf ownLogin)))
+    ];
+
   cases =
     heroicCases
     ++ losslessScalingCases
     ++ losslessDeckyCases
     ++ protonCases
     ++ emulationCases
-    ++ gpuCases;
+    ++ gpuCases
+    ++ loginManagerCases;
 in
 assert lib.all (x: x) cases;
 pkgs.runCommand "steamix-options" { } ''
