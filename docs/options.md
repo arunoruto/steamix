@@ -230,6 +230,7 @@ Beyond the session itself:
 
 | Setting | Why |
 |---------|-----|
+| `boot.kernelModules` — `ntsync`, `hid_nintendo`, `hid_playstation` | Proton 11 uses `ntsync` when the module is loaded, and nothing loads it by itself. The controller drivers are there before a pad that was already on is probed. SteamOS loads the same three. |
 | `security.pam.loginLimits` — hard `nice` of `-8` for `steamix.user` | Proton runs some threads at negative niceness. Scoped to the account the session logs in as, not system-wide. |
 | A polkit rule for NetworkManager, when `steamix.user` is set and `networking.networkmanager.enable` is on | Gaming Mode's Wi-Fi settings write *system* connections, which normally needs the `networkmanager` group — impossible to grant mid-setup with only a controller in hand. Scoped to that one user's local, active session; Jovian grants it to everyone in `users`. |
 
