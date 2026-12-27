@@ -255,7 +255,11 @@ tests:
 nix build -L .#checks.x86_64-linux.greetd
 ```
 
-The VM tests are `greetd`, `sddm`, `steamos-manager`, `decky-loader` and
+With [just](https://just.systems) installed, `just` lists shortcuts for these,
+and `just bump packages/deckyPlugins/steamgriddb` updates a package to its
+newest version.
+
+The VM tests are `greetd`, `sddm`, `steamos-manager`, `decky-loader`, `updater` and
 `library`; `options` checks simple options by evaluation alone and
 `decky-lsfg-vk` drives a plugin's backend directly; the
 [testing guide](https://arunoruto.github.io/steamix/testing.html) covers what
