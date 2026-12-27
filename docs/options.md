@@ -118,9 +118,9 @@ at full scale on a 4K screen the dense levels would run off both edges.
 
 ### `steamix.mangoapp.pciDev`
 
-Type `null or str`, default `null`, example `"0000:03:00.0"`. PCI address of
-the GPU the overlay reports on (MangoHud's `pci_dev`, written as `lspci -D`
-prints it).
+Type `null or str`, default [`steamix.gpu.address`](#steamixgpu), example
+`"0000:03:00.0"`. PCI address of the GPU the overlay reports on (MangoHud's
+`pci_dev`, written as `lspci -D` prints it).
 
 Only meaningful on a machine with more than one GPU: MangoHud enumerates every
 GPU and picks one itself, which need not be the one gamescope renders with — a
@@ -199,6 +199,24 @@ steamix.gamescope.wsi = {
   package32 = newer.pkgsi686Linux.gamescope-wsi;
 };
 ```
+
+## `steamix.gpu`
+
+Which GPU Gaming Mode runs on. Only matters on a machine with more than one,
+where nothing else makes gamescope prefer the discrete card (see
+[Machines with two GPUs](./hardware-and-tuning.md#machines-with-two-gpus)).
+
+| Option | Type | Default | Purpose |
+|--------|------|---------|---------|
+| `.id` | `null or str` | the discrete card | PCI vendor and device ID, such as `"1002:7590"`; passed to gamescope as `--prefer-vk-device`. |
+| `.address` | `null or str` | the same card | PCI address, such as `"0000:03:00.0"`; the default for `steamix.mangoapp.pciDev`. |
+
+The defaults come from the machine's
+[NixOS Facter](https://github.com/nix-community/nixos-facter) report
+(`hardware.facter.reportPath`). They are set when the report shows exactly one
+discrete card next to integrated graphics, and stay `null` without a report,
+with a single GPU, or with several discrete cards. A `--prefer-vk-device` in
+`steamix.gamescope.args` takes precedence.
 
 ## `steamix.binaryCache.enable`
 

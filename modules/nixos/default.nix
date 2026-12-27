@@ -26,6 +26,7 @@ in
     ./proton.nix
     ./manager.nix
     ./gaming-mode.nix
+    ./gpu.nix
     ./tweaks.nix
     ./session-select.nix
     ./autostart.nix

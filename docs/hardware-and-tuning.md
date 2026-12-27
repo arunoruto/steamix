@@ -176,7 +176,10 @@ iGPU, open a DRM node with no connected output, fail to create a backend, and
 leave you at a black screen with greetd looping until it hits its restart
 limit.
 
-Pin it by PCI ID:
+With a [NixOS Facter](https://github.com/nix-community/nixos-facter) report in
+`hardware.facter.reportPath`, Steamix pins the discrete card by itself; see
+[`steamix.gpu`](./options.md#steamixgpu). Without one, or with several discrete
+cards, pin it by PCI ID:
 
 ```nix
 steamix.gamescope.args = [
